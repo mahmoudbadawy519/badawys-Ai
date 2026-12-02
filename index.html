@@ -64,6 +64,7 @@ h2 { margin: 0 0 .4rem; font-size: clamp(1.65rem, 3vw, 2.5rem); line-height: 1.1
 .api-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .badge { border: 1px solid #695783; color: var(--accent); font-size: .85rem; border-radius: 20px; padding: .25rem .65rem; }
 .key-link { color: var(--accent); margin-left: .6rem; }
+.inline-link { color: var(--accent); }
 #authStatus:empty { display: none; }
 #authStatus { color: var(--muted); }
 .hero { margin: 1.8rem 0 1rem; }
@@ -111,30 +112,30 @@ textarea { width: 100%; background: transparent; border: 0; resize: vertical; mi
   <main>
     <header>
       <h1 id="title">My workspace</h1>
-      <nav class="view-switch" aria-label="Workspace mode"><a id="subsLink" href="?">My subscriptions</a><a id="apiLink" href="?mode=api">API chat</a></nav>
+      <nav class="view-switch" aria-label="Workspace mode"><a id="subsLink" href="?">My subscriptions</a><a id="apiLink" href="?mode=api">Team chat (API)</a></nav>
     </header>
     <section id="feed" aria-label="Conversation" tabindex="0">
       <div class="inner">
         <section id="subscriptions" aria-labelledby="accountsTitle">
-          <h2 id="accountsTitle">My AI accounts</h2>
-          <p class="description">Sign in on each provider’s site in a new tab. Copy a prompt into a chat, then paste its reply here to keep one conversation.</p>
+          <h2 id="accountsTitle">Provider websites</h2>
+          <p class="description">These links open your personal chats in new tabs. Signing in there does not connect your subscription to Badawys AI. For automatic replies from all three models on this page, open <a href="?mode=api" class="inline-link">Team chat (API)</a>. It uses separate OpenRouter credits.</p>
           <div class="provider-grid"><article class="provider-card" style="--tint:#19362f;--color:#a2e8d2">
   <span class="mark" aria-hidden="true">GPT</span><h3>ChatGPT</h3><small>chatgpt.com</small>
-  <a class="sign-in" href="https://chatgpt.com/auth/login" target="_blank" rel="noopener noreferrer" aria-label="Sign in to ChatGPT in a new tab">Sign in to ChatGPT</a>
+  <a class="sign-in" href="https://chatgpt.com/auth/login" target="_blank" rel="noopener noreferrer" aria-label="Open ChatGPT in a new tab">Open ChatGPT</a>
 </article>
 <article class="provider-card" style="--tint:#3b2927;--color:#ffc8ac">
   <span class="mark" aria-hidden="true">C</span><h3>Claude</h3><small>claude.ai</small>
-  <a class="sign-in" href="https://claude.ai/" target="_blank" rel="noopener noreferrer" aria-label="Sign in to Claude in a new tab">Sign in to Claude</a>
+  <a class="sign-in" href="https://claude.ai/" target="_blank" rel="noopener noreferrer" aria-label="Open Claude in a new tab">Open Claude</a>
 </article>
 <article class="provider-card" style="--tint:#232d49;--color:#b5c9ff">
   <span class="mark" aria-hidden="true">G</span><h3>Gemini</h3><small>gemini.google.com</small>
-  <a class="sign-in" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" aria-label="Sign in to Gemini in a new tab">Sign in to Gemini</a>
+  <a class="sign-in" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" aria-label="Open Gemini in a new tab">Open Gemini</a>
 </article></div>
           <h2 class="section-title">Conversation</h2>
         </section>
         <section id="apiPanel" hidden aria-labelledby="apiTitle">
-          <div class="api-head"><h2 id="apiTitle">OpenRouter chat</h2><span class="badge" id="connection">Disconnected</span></div>
-          <p class="description">API calls use your OpenRouter balance. Each send shares up to 20 recent messages from this API chat with OpenRouter and the selected models. @all sends three requests.</p>
+          <div class="api-head"><h2 id="apiTitle">Ask GPT, Claude and Gemini</h2><span class="badge" id="connection">Disconnected</span></div>
+          <p class="description">Choose @all and send one prompt to get three replies in this thread. OpenRouter bills each model request against your API balance. Each request includes up to 20 recent messages from this thread.</p>
           <button id="connect" type="button">Connect OpenRouter</button>
           <a class="key-link" target="_blank" rel="noopener noreferrer" href="https://openrouter.ai/settings/keys">Manage keys</a>
           <p id="authStatus" role="status"></p>
