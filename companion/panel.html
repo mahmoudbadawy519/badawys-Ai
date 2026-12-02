@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Badawys AI team chat</title><link rel="stylesheet" href="panel.css"><script defer src="panel.js"></script></head><body>
+<header><label for="rooms">Conversation</label><select id="rooms" aria-label="Saved conversations"></select><button type="button" id="new">New chat</button></header>
+<main><section aria-label="Your AI accounts"><h1>Team chat</h1><p class="hint">Open each provider tab to sign in and choose your model. Leave the tabs open to receive replies here.</p><div id="providers"></div></section>
+<section id="thread" aria-label="Messages"></section></main>
+<footer><div class="recipient"><label for="reply-with">Reply with</label><select id="reply-with" disabled><option value="all">All three accounts</option><option value="chatgpt">Use ChatGPT plan</option><option value="claude">Use Claude plan</option><option value="gemini">Use Gemini plan</option><option value="custom" hidden disabled>Selected accounts</option></select></div><form id="form"><label for="prompt">Message your selected providers</label><div class="composer"><textarea id="prompt" maxlength="8000" placeholder="Ask your team a question…" rows="2" required></textarea><button id="send" type="submit" disabled>Send</button></div></form><p id="status" role="status">Connecting to the companion…</p></footer>
+</body></html>
