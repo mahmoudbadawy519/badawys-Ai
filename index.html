@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Badawys AI — Team chat</title>
+<style>
+:root{color-scheme:dark;--bg:#101018;--panel:#171721;--line:#2c2c3a;--muted:#a5a3b7;--accent:#c5b3ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f1ff;font:16px/1.55 system-ui,sans-serif}button,textarea{font:inherit;color:inherit}button{cursor:pointer;background:#222230;border:1px solid var(--line);border-radius:10px;padding:8px 13px}button:hover,button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.layout{display:grid;grid-template-columns:255px minmax(0,1fr);height:100dvh}aside{padding:26px 20px;background:var(--panel);border-right:1px solid var(--line);overflow:auto}.brand{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:750;margin:0 0 28px}.logo{display:grid;place-items:center;width:37px;height:37px;background:var(--accent);color:#171024;border-radius:12px}.new,.room{width:100%;text-align:left}.new{margin-bottom:26px}.room{margin-bottom:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.label,small{color:var(--muted);font-size:13px}.label{margin:0 0 9px}main{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}header{padding:18px 26px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:19px;margin:0}.badge{border:1px solid #5e4b83;color:var(--accent);padding:4px 9px;border-radius:20px;font-size:13px;white-space:nowrap}#feed{overflow:auto;padding:24px}.inner,form{max-width:820px;margin:auto}.hero{padding:34px 0 24px}h2{font-size:clamp(30px,5vw,50px);line-height:1.1;letter-spacing:-.045em;margin:8px 0}.hero p{color:var(--muted);margin:12px 0}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{text-align:left;padding:16px;background:var(--panel)}.card b,.card small{display:block}.avatar{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--tone,#c5b3ff);color:#171721;font-weight:750}.card .avatar{margin-bottom:12px}.message{display:flex;gap:11px;padding:14px 0;border-bottom:1px solid var(--line)}.message p{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0}.body{min-width:0}.author{display:flex;align-items:baseline;gap:8px}footer{border-top:1px solid var(--line);padding:14px 24px 20px;background:var(--bg)}.modes{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}.modes button{padding:4px 9px;font-size:14px}.composer{display:flex;align-items:end;gap:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:8px}textarea{border:0;background:transparent;resize:vertical;min-height:46px;max-height:150px;width:100%;padding:8px}#send{background:var(--accent);color:#171024;font-weight:700}#status{display:block;min-height:1.4em;margin-top:5px}@media(max-width:650px){.layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}aside{padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}.brand,.new{margin:0}.brand{font-size:18px}.logo,aside .label{display:none}.new,.room{width:auto;white-space:nowrap}.room{margin:0}#rooms{display:flex;gap:6px;overflow:auto}header,#feed,footer{padding-left:14px;padding-right:14px}.card{padding:9px}.hero{padding-top:12px}}
+</style>
+<div class="layout"><aside><div class="brand"><span class="logo">B</span>Badawys AI</div><button class="new" id="new" type="button">+ New chat</button><p class="label">Conversations</p><nav id="rooms" aria-label="Conversations"></nav></aside><main><header><h1 id="title">Infrastructure Review</h1><span class="badge">Demo mode</span></header><section id="feed" aria-label="Conversation" tabindex="0"><div class="inner" id="messages"></div></section><footer><form id="form"><div class="modes" id="modes"></div><div class="composer"><textarea id="prompt" aria-label="Message" placeholder="Write a message or type @all…" maxlength="4000" required rows="1"></textarea><button id="send">Send</button></div><small id="status" role="status"></small></form></footer></main></div>
+<script>
+const agents={
+  GPT:{role:'Architecture',tone:'#c5b3ff',reply:'Define the decision, constraints, and dependencies. Compare viable designs against availability, cost, and operational complexity.'},
+  Claude:{role:'Security',tone:'#ffbd9d',reply:'Identify trust boundaries, privileged access, and sensitive data flows. Record an owner and a validation step for each control.'},
+  Gemini:{role:'Operations',tone:'#9ee4d5',reply:'Plan a pilot, set measurable acceptance criteria, and document monitoring, rollback triggers, and operational ownership.'}
+};
+const key='relay-workspace-v1';
+let rooms=[{id:'review',title:'Infrastructure Review',messages:[]}];
+let selected='review', target='Auto', pending=new Set(), storageError=false;
+try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.rooms?.length){rooms=saved.rooms;selected=rooms.some(room=>room.id===saved.selected)?saved.selected:rooms[0].id;}}catch{}
+const get=id=>document.getElementById(id);
+const room=()=>rooms.find(item=>item.id===selected);
+function save(){try{localStorage.setItem(key,JSON.stringify({rooms,selected}));}catch{storageError=true;}}
+function element(tag,content,className){const node=document.createElement(tag);if(content)node.textContent=content;if(className)node.className=className;return node;}
+function button(label,action,className){const node=element('button',label,className);node.type='button';node.onclick=action;return node;}
+function avatar(name){const node=element('span',name[0],'avatar');node.style.setProperty('--tone',agents[name]?.tone??'#acaec4');node.setAttribute('aria-hidden','true');return node;}
+function choose(name){target=name;renderModes();get('prompt').focus();}
+function renderModes(){get('modes').replaceChildren(...['Auto','GPT','Claude','Gemini','all'].map(name=>{const node=button(name==='Auto'?'Auto':'@'+name,()=>choose(name));node.setAttribute('aria-pressed',String(target===name));return node;}));}
+function render(scroll=false){
+  const current=room();
+  get('title').textContent=current.title;
+  get('rooms').replaceChildren(...rooms.map(item=>{const node=button(item.title,()=>{selected=item.id;save();render(true);},'room');node.setAttribute('aria-pressed',String(item.id===selected));return node;}));
+  const messages=get('messages');
+  messages.replaceChildren();
+  if(!current.messages.length){
+    const hero=element('div',null,'hero');
+    hero.append(element('small','AI REVIEW WORKSPACE'),element('h2','Start a team review'),element('p','Choose a reviewer or use @all to see three perspectives. Replies are simulated in this demo.'));
+    const cards=element('div',null,'cards');
+    for(const [name,agent] of Object.entries(agents)){const card=button('',()=>choose(name),'card');card.append(avatar(name),element('b',name),element('small',agent.role));cards.append(card);}
+    messages.append(hero,cards);
+  }
+  for(const message of current.messages){
+    const row=element('article',null,'message'),body=element('div',null,'body'),author=element('div',null,'author');
+    author.append(element('b',message.author),element('small',message.author==='You'?'':agents[message.author].role+' · Demo'));
+    body.append(author,element('p',message.text));row.append(avatar(message.author),body);messages.append(row);
+  }
+  get('status').textContent=pending.has(current.id)?'Preparing demo replies…':storageError?'Browser storage is unavailable.':'History is saved in this browser.';
+  get('send').disabled=pending.has(current.id);
+  if(scroll)get('feed').scrollTop=get('feed').scrollHeight;
+}
+function route(input,mode){
+  const mentions=Array.from(input.matchAll(/(?:^|\s)@(all|gpt|claude|gemini)\b/gi),match=>match[1].toLowerCase());
+  const names=Object.keys(agents);
+  if(mentions.includes('all')||(!mentions.length&&mode==='all'))return names;
+  if(mentions.length)return names.filter(name=>mentions.includes(name.toLowerCase()));
+  if(mode!=='Auto')return [mode];
+  if(/security|identity|access|permission/i.test(input))return ['Claude'];
+  if(/rollback|monitor|runbook|incident/i.test(input))return ['Gemini'];
+  return ['GPT'];
+}
+get('new').onclick=()=>{const id=crypto.randomUUID();rooms.unshift({id,title:'New chat',messages:[]});selected=id;save();render();choose('Auto');};
+get('form').onsubmit=async event=>{
+  event.preventDefault();
+  const input=get('prompt').value.trim(),current=room();
+  if(!input||pending.has(current.id))return;
+  const names=route(input,target),subject=input.replace(/(?:^|\s)@(all|gpt|claude|gemini)\b/gi,' ').trim();
+  if(current.title==='New chat'&&subject)current.title=subject.slice(0,44);
+  current.messages.push({author:'You',text:input});get('prompt').value='';
+  pending.add(current.id);save();render(true);
+  for(const name of names){
+    await new Promise(resolve=>setTimeout(resolve,420));
+    current.messages.push({author:name,text:agents[name].reply});save();
+    if(selected===current.id)render(true);
+  }
+  pending.delete(current.id);
+  if(selected===current.id)render(true);
+};
+get('prompt').onkeydown=event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();get('form').requestSubmit();}};
+renderModes();render();
+</script></html>
+
