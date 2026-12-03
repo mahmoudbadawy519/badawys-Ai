@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Badawys AI Companion",
   "description": "Ask ChatGPT, Claude and Gemini from ai.badawys.com using dedicated tabs in your browser.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minimum_chrome_version": "116",
   "permissions": [
     "storage",

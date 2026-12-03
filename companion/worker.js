@@ -129,7 +129,7 @@ async function reserve(message) {
   const {room,states} = await view(roomId);
   if (room.id !== roomId) throw Error('Conversation unavailable.');
   if (room.turns.some(turn=>turn.id===turnId)) return [];
-  if (room.turns.some(answersPending)) throw Error('Wait for the current replies first.');
+  if (room.turns.some(t=>selected.some(p=>t.answers[p]?.state==='waiting'))) throw Error('A selected provider is still replying. Choose another account or check its reply.');
   const missing = selected.filter(p=>states[p]!=='ready');
   if (missing.length) throw Error('Open and sign in to '+missing.map(p=>names[p]).join(', ')+', or deselect them.');
   const tabs = await bindings(roomId);
@@ -158,6 +158,9 @@ async function reserve(message) {
 
 function readableError(raw) {
   const text = String(raw || '');
+  if (/send_unconfirmed|send_rejected|send_failed/.test(text)) return 'Submission was not confirmed. Open the provider tab to see whether your question was posted before sending again.';
+  if (/input_not_found|input_disappeared|input_injection_failed/.test(text)) return 'The companion could not use the message box. Open the provider tab and check that its composer is available.';
+  if (/no_response_text/.test(text)) return 'The companion could not read a reply. Open the provider tab to see its response.';
   if (text.includes('existing_draft')) return 'A draft is open in the provider tab. Save or clear it before sending.';
   if (text.includes('not_ready')) return 'Sign in on the provider tab and return here.';
   if (text.includes('response_in_progress')) return 'This provider already has a reply in progress.';
@@ -188,7 +191,38 @@ async function dispatch(tab,prompt) {
     await serial(()=>finish(tab.id,turnId,requestId,error.message,true,''));
   }
 }
+async function checkReply({roomId,turnId,provider}) {
+  const room=await readRoom(roomId);
+  const answer=room?.turns.find(t=>t.id===turnId)?.answers[provider];
+  if (!answer || !Object.hasOwn(sites,provider)) throw Error('Reply unavailable.');
+  if (answer.state==='done') return 'Reply already received.';
+  const tab=(await bindings(roomId)).find(t=>t.provider===provider);
+  if(!tab) return 'The original provider tab is no longer connected. Check the conversation on the provider website.';
+  const current=await chrome.tabs.get(tab.id);
+  if(!validSite(provider,current.url) || (room.paths[provider] && room.paths[provider]!==threadURL(provider,current.url))) return 'The provider tab has changed chats. Open its original conversation to check the reply.';
+  let state;
+  try {
+    state=await chrome.tabs.sendMessage(tab.id,{action:'QUERY_PROVIDER_REQUEST_STATE',provider,workflowId:turnId,requestId:answer.requestId},{frameId:0});
+  } catch { return 'The provider tab is unavailable. Open it to check whether the question was posted.'; }
+  if(state?.state==='response_complete' && typeof state.response==='string' && state.response.trim()) {
+    answer.state='done';
+    answer.text=state.response.slice(0,200000);
+    const path=threadURL(provider,current.url);
+    if(path) room.paths[provider]=path;
+    await saveRoom(room);
+    if(tab.job?.requestId===answer.requestId){delete tab.job;await saveTab(tab);}
+    return 'Reply recovered.';
+  }
+  if(state?.state==='recoverable_failure'||state?.state==='uncertain_submission') {
+    answer.state='error';answer.text=readableError(state.response);
+    await saveRoom(room);
+    return answer.text;
+  }
+  if(!state || state.state==='idle') return 'No saved reply for this question in the companion. Use View tab to check the original chat before sending again.';
+  return names[provider]+' is still processing the question. Keep its tab open.';
+}
 async function panelCommand(msg,sender) {
+  if (msg.type==='check') return serial(()=>checkReply(msg));
   if (msg.type==='view') return serial(()=>view(msg.roomId));
   if (msg.type==='new') return serial(newRoom);
   if (msg.type==='open') return serial(()=>openProvider(msg.roomId,msg.provider,sender.tab?.windowId));

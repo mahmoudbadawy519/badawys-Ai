@@ -52,7 +52,7 @@ function controls(){
   const custom=picker.querySelector('[value="custom"]');
   custom.textContent=chosen.size?[...chosen].map(p=>providers[p].name).join(' + '):'No accounts selected';
   picker.value=chosen.size===3?'all':chosen.size===1?[...chosen][0]:'custom';
-  const pending=snapshot.room.turns.some(t=>Object.values(t.answers).some(a=>a.state==='waiting'));
+  const pending=snapshot.room.turns.some(t=>[...chosen].some(p=>t.answers[p]?.state==='waiting'));
   const missing=[...chosen].filter(p=>snapshot.states[p]!=='ready');
   for(const [p,card] of Object.entries(cards)){
     const state=snapshot.states[p]||'closed';
@@ -64,7 +64,7 @@ function controls(){
   }
   get('send').disabled=sending||pending||!chosen.size||Boolean(missing.length);
   get('status').className=feedback?'problem':'';
-  get('status').textContent=feedback||(pending?'Waiting for provider replies…':!chosen.size?'Select at least one provider.':missing.length?'Open or sign in to '+missing.map(p=>providers[p].name).join(', ')+', or deselect them.':'Ready. Your prompt goes to '+[...chosen].map(p=>providers[p].name).join(', ')+'.');
+  get('status').textContent=feedback||(pending?'A selected provider is still replying. Check its reply below or choose another account.':!chosen.size?'Select at least one provider.':missing.length?'Open or sign in to '+missing.map(p=>providers[p].name).join(', ')+', or deselect them.':'Ready. Your prompt goes to '+[...chosen].map(p=>providers[p].name).join(', ')+'.');
 }
 let renderedTurns='', renderedList='';
 function draw(next){
@@ -89,7 +89,19 @@ function draw(next){
       for(const [p,a] of Object.entries(turn.answers)){
         const row=element('div',null,'answer');row.style.setProperty('--tone',providers[p].tone);
         const content=element('p',a.state==='waiting'?'Waiting for reply…':a.text,a.state);
-        content.dir='auto';row.append(element('span',providers[p].name,'who'),content);section.append(row);
+        content.dir='auto';row.append(element('span',providers[p].name,'who'),content);
+        if(a.state!=='done'){
+          const check=element('button','Check reply');check.type='button';
+          const result=element('small');result.setAttribute('role','status');
+          check.onclick=async()=>{
+            check.disabled=true;
+            try{result.textContent=await rpc('check',{roomId:next.room.id,provider:p,turnId:turn.id});await refresh();}
+            catch(e){result.textContent=e.message;}
+            finally{check.disabled=false;}
+          };
+          row.append(check,document.createTextNode(' '),result);
+        }
+        section.append(row);
       }
       return section;
     }));
