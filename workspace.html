@@ -45,7 +45,7 @@ aside { padding: 1.6rem 1rem; background: #161720; border-right: 1px solid var(-
 main { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 header { display: flex; align-items: center; justify-content: space-between; gap: .8rem; border-bottom: 1px solid var(--line); padding: .9rem clamp(1rem, 3vw, 2.4rem); }
 h1 { font-size: 1.15rem; margin: 0; overflow-wrap: anywhere; }
-.view-switch { display: flex; align-items: center; padding: 3px; border: 1px solid var(--line); background: #15151e; border-radius: 10px; }
+.view-switch { display: flex; flex-wrap: wrap; align-items: center; padding: 3px; border: 1px solid var(--line); background: #15151e; border-radius: 10px; }
 .view-switch a { color: var(--muted); padding: .35rem .7rem; font-size: .875rem; white-space: nowrap; border-radius: 6px; text-decoration: none; }
 .view-switch a[aria-current=page] { color: var(--ink); background: #343040; }
 #feed { overflow: auto; padding: clamp(1rem, 3.8vw, 3rem) clamp(1rem, 3vw, 2.4rem) 1.5rem; }
@@ -112,7 +112,7 @@ textarea { width: 100%; background: transparent; border: 0; resize: vertical; mi
   <main>
     <header>
       <h1 id="title">My workspace</h1>
-      <nav class="view-switch" aria-label="Workspace mode"><a href="/">Browser chat</a><a id="subsLink" href="?">Notebook</a><a id="apiLink" href="?mode=api">Team chat (API)</a></nav>
+      <nav class="view-switch" aria-label="Workspace mode"><a href="/">Browser chat</a><a id="subsLink" href="?">Notebook</a><a id="apiLink" href="?mode=api">Team chat (API)</a><a href="team.html">Team Project</a></nav>
     </header>
     <section id="feed" aria-label="Conversation" tabindex="0">
       <div class="inner">

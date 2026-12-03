@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Team Project | Badawys AI</title>
+<style>
+:root{color-scheme:dark;--bg:#101118;--panel:#191a25;--line:#393a4b;--text:#f6f4ff;--muted:#bcbacc;--accent:#cbbcff;font:16px/1.55 Inter,"Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0}a{color:var(--accent)}header{border-bottom:1px solid var(--line);background:#161721}.bar,main{width:min(1060px,calc(100% - 2rem));margin:auto}.bar{min-height:62px;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.65rem 0}.brand{font-size:1.2rem;font-weight:750;text-decoration:none;color:var(--text)}.brand b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;color:#241b39;background:var(--accent);margin-right:.5rem}nav,.row,.actions{display:flex;align-items:center;gap:.65rem 1rem;flex-wrap:wrap}nav a{font-size:.9rem;text-decoration:none}nav [aria-current]{color:var(--text);font-weight:700}
+main{padding:clamp(1.3rem,5vw,3rem) 0 3rem}.eyebrow{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1;margin:.3rem 0}.intro,.hint,small{color:var(--muted)}.intro{max-width:66ch;margin:.65rem 0 1.4rem}.toolbar,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(.9rem,3vw,1.3rem)}.toolbar{justify-content:space-between;margin-bottom:1rem}.toolbar label{flex:1 1 200px;max-width:460px}.toolbar select{margin-top:.25rem}.cards{display:grid;gap:1rem}.card h2{margin:0}.card p{margin:.2rem 0 .8rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 1rem}.wide{grid-column:1/-1}label{display:block;font-weight:650;font-size:.9rem}label small{font-weight:400;display:block}input:not([type=checkbox]),select,textarea{padding:.55rem .65rem;color:inherit;font:inherit;background:#10111a;border:1px solid var(--line);border-radius:8px;width:100%;margin-top:.32rem}body textarea{resize:vertical;min-height:4.25rem}textarea[readonly]{min-height:12rem;font: .85rem/1.65 ui-monospace,monospace;margin-bottom:.6rem}button,.button{display:inline-block;border-radius:8px;border:1px solid var(--line);padding:.53rem .8rem;background:#242535;color:var(--text);font:inherit;font-weight:650;font-size:.9rem;cursor:pointer;text-decoration:none}button.primary{border-color:var(--accent);background:var(--accent);color:#211a35}button:hover:not(:disabled),.button:hover{border-color:var(--accent)}button:disabled{opacity:.55;cursor:not-allowed}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.actions{margin-top:.65rem}.hint,.status,output{font-size:.88rem}.notice{color:#ffdca1}.check label{display:inline-flex;align-items:center;gap:.4rem}.check input{accent-color:var(--accent)}fieldset{border:0;padding:0;min-width:0;margin:0}legend{font-size:.9rem;font-weight:650;padding:0}[hidden]{display:none!important}.draft{margin-top:.9rem;padding-top:.6rem;border-top:1px solid var(--line)}#status{min-height:1.4em;display:block;margin:0 0 .6rem}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.bar,main{width:calc(100% - 1.25rem)}.toolbar label{max-width:none}.toolbar .actions{margin-top:0}}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="index.html"><b aria-hidden="true">B</b>Badawys AI</a><nav aria-label="Workspace mode"><a href="index.html">Browser chat</a><a href="workspace.html">Notebook</a><a href="team.html" aria-current="page">Team Project</a></nav></div></header>
+<main>
+<div class="eyebrow">Team workspace · Manual handoffs</div>
+<h1>One project. One build.</h1>
+<p class="intro">Give one AI the implementation. When the branch is ready, ask the others to review just what changed. Nothing is sent automatically, and this page never calls an AI API.</p>
+<div id="storageNote" class="hint">Projects are saved in this browser only. Don’t put passwords, API keys or sensitive files here.</div>
+<div class="toolbar row"><label for="projects">Active project<select id="projects"></select></label><button id="newProject" type="button">+ New project</button></div>
+<output id="status" role="status" aria-live="polite"></output>
+<div class="cards">
+<section class="card" aria-labelledby="briefTitle"><h2 id="briefTitle">1. Brief</h2><p class="hint">Write the goal once. Reuse it in every handoff.</p>
+<div class="grid">
+<label>Project name<input id="name" maxlength="100" placeholder="e.g. Appointment booking page"></label>
+<label>Repository and working branch<input id="repo" maxlength="250" placeholder="e.g. my-repo · feature/booking"></label>
+<label class="wide">Goal and scope<textarea id="brief" maxlength="2000" placeholder="What should the app do? What is out of scope?"></textarea></label>
+<label>Acceptance checks<textarea id="checks" maxlength="1400" placeholder="e.g. Users can select a slot. Taken slots are blocked."></textarea></label>
+<label>Decisions and constraints<textarea id="decisions" maxlength="1400" placeholder="e.g. Mobile first. Existing stack. No paid services."></textarea></label>
+</div></section>
+<section class="card" aria-labelledby="buildTitle"><h2 id="buildTitle">2. Implement</h2><p class="hint">Pick one implementer. Give it the prompt in your own account or coding tool.</p>
+<div class="grid">
+<label>Implementer<select id="implementer"><option value="chatgpt">ChatGPT / Codex</option><option value="claude" selected>Claude / Claude Code</option><option value="gemini">Gemini</option></select></label>
+<label>Current task<input id="task" maxlength="400" placeholder="e.g. Build the first booking flow"></label>
+</div>
+<div class="actions"><button class="primary" type="button" id="build">Prepare implementation</button><a class="button" id="openBuilder" target="_blank" rel="noopener noreferrer">Open Claude</a></div>
+</section>
+<section class="card" aria-labelledby="reviewTitle"><h2 id="reviewTitle">3. Review</h2><p class="hint">One review round. Share only the relevant diff, files, or short change summary. Reviewers don’t change the repo.</p>
+<div class="grid">
+<label class="wide">Changes to review<textarea id="changes" maxlength="4000" placeholder="Paste a short summary, relevant diff excerpt, or branch/PR link and relevant files."></textarea></label>
+<label class="wide">Review focus <small>Optional. Leave blank to check acceptance criteria and regressions.</small><input id="focus" maxlength="400" placeholder="e.g. Mobile usability and double-booking prevention"></label>
+<fieldset class="wide"><legend>Reviewers (optional second opinion)</legend><div class="check row" id="reviewers"></div></fieldset>
+</div>
+<div class="actions"><button class="primary" type="button" id="review">Prepare review</button></div>
+</section>
+<section class="card" aria-labelledby="fixTitle"><h2 id="fixTitle">4. Handoff back</h2><p class="hint">Keep the findings you want addressed. The implementation prompt asks for targeted fixes and tests, not a rebuild.</p>
+<div class="grid"><label class="wide">Review findings<textarea id="findings" maxlength="3000" placeholder="Paste agreed findings, preferably with severity and file or reproduction steps."></textarea></label></div>
+<div class="actions"><button class="primary" type="button" id="fix">Prepare fix handoff</button></div>
+</section>
+</div>
+<section class="card draft" id="draft" hidden aria-labelledby="draftTitle">
+<h2 id="draftTitle" tabindex="-1">Handoff ready</h2><p class="hint" id="draftHint"></p>
+<label for="prompt">Prompt</label><textarea id="prompt" readonly></textarea>
+<div class="actions"><button class="primary" type="button" id="copy">Copy prompt</button><span id="targets" class="row"></span></div>
+<output id="copyStatus" aria-live="polite"></output>
+</section>
+</main>
+<script>
+"use strict";
+const services = {
+ chatgpt:{name:"ChatGPT / Codex",site:"ChatGPT",url:"https://chatgpt.com/"},
+ claude:{name:"Claude / Claude Code",site:"Claude",url:"https://claude.ai/"},
+ gemini:{name:"Gemini",site:"Gemini",url:"https://gemini.google.com/"}
+};
+const fields = ["name","repo","brief","checks","decisions","implementer","task","changes","focus","findings"];
+const key = "badawys.team-project.v1";
+const el = id => document.getElementById(id);
+const status = message => { el("status").textContent = message; };
+const createProject = () => ({id:globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`, name:"", implementer:"claude", reviewers:null});
+let current, state;
+try {
+ const saved = JSON.parse(localStorage.getItem(key) || "null");
+ if (Array.isArray(saved?.projects) && saved.projects.length) {
+   const projects = saved.projects.filter(p => p && typeof p.id === "string").map(p => {
+     const cleaned = {id:p.id, reviewers:Array.isArray(p.reviewers) ? p.reviewers.filter(v => Object.hasOwn(services,v)) : null};
+     for(const f of fields) cleaned[f] = typeof p[f] === "string" ? p[f] : "";
+     if(!Object.hasOwn(services,cleaned.implementer)) cleaned.implementer = "claude";
+     return cleaned;
+   });
+   if(projects.length) state = {active:saved.active,projects};
+ }
+} catch {}
+if(!state){ const p = createProject(); state = {active:p.id,projects:[p]}; }
+function save() {
+ try { localStorage.setItem(key,JSON.stringify(state)); }
+ catch { el("storageNote").textContent = "Browser storage is unavailable. Your edits won’t survive a reload. Copy anything you need first."; el("storageNote").classList.add("notice"); }
+}
+function list() {
+ el("projects").replaceChildren(...state.projects.map(p => new Option(p.name.trim() || "Untitled project",p.id)));
+ el("projects").value = current.id;
+}
+function reviewOptions() {
+ const eligible = Object.keys(services).filter(k => k !== current.implementer);
+ const selected = current.reviewers ?? eligible.slice(-1);
+ el("reviewers").replaceChildren(...eligible.map(k => {
+   const label = document.createElement("label"); const box = document.createElement("input");
+   box.type="checkbox"; box.value=k; box.checked=selected.includes(k);
+   box.addEventListener("change",() => {
+     current.reviewers = [...el("reviewers").querySelectorAll(":checked")].map(x=>x.value); save(); closeDraft();
+   });
+   label.append(box,services[k].name); return label;
+ }));
+ const s = services[current.implementer];
+ el("openBuilder").href=s.url; el("openBuilder").textContent="Open "+s.site;
+}
+function closeDraft(){ el("draft").hidden = true; el("copyStatus").textContent = ""; }
+function showProject(id) {
+ current = state.projects.find(p=>p.id===id) || state.projects[0];
+ state.active = current.id;
+ for(const k of fields) el(k).value = current[k] ?? "";
+ list(); reviewOptions(); closeDraft(); status(""); save();
+}
+for(const f of fields) el(f).addEventListener(f==="implementer"?"change":"input", () => {
+ current[f] = el(f).value;
+ if(f==="name") list();
+ if(f==="implementer"){ current.reviewers=null; reviewOptions(); }
+ closeDraft(); status(""); save();
+});
+el("projects").addEventListener("change", e=>showProject(e.target.value));
+el("newProject").addEventListener("click",()=>{const p=createProject(); state.projects.push(p); showProject(p.id); el("name").focus();});
+const value = k => (current[k] || "").trim();
+const line = (name,val) => val ? `${name}:\n${val}` : "";
+function draft(type) {
+ const isReview=type==="review", isFix=type==="fix";
+ const required = !value("brief") ? ["brief","Add a project goal first."] :
+   isReview && !value("changes") ? ["changes","Add a change summary, relevant diff, or review link first."] :
+   isFix && !value("findings") ? ["findings","Add the agreed findings first."] : null;
+ if(required){ status(required[1]); el(required[0]).focus(); return; }
+ const selections = isReview ? [...el("reviewers").querySelectorAll(":checked")].map(x=>x.value) : [current.implementer];
+ if(!selections.length){status("Select at least one reviewer."); el("reviewers").querySelector("input").focus(); return;}
+ const headline = isReview ? "Review this existing implementation. Do not edit, deploy, rebuild, or propose unrelated work." :
+   isFix ? "Address the agreed findings in the current implementation. Make targeted changes only." :
+    "Implement the current task on a separate working branch. Keep one implementation and preserve unrelated behavior.";
+ const sections = [
+  headline, line("Project", value("name")), line("Goal and scope",value("brief")),line("Acceptance checks",value("checks")),
+  line("Decisions and constraints",value("decisions")),line("Repository / branch",value("repo")),
+  !isReview && !isFix && line("Current task",value("task")),
+  (isReview||isFix) && line("Relevant changes / files only",value("changes")),
+  isReview && line("Review focus",value("focus")), isFix && line("Agreed findings only",value("findings")),
+  isReview ? "Check the acceptance criteria and likely regressions. Return up to five findings, ordered by severity, with file or reproduction steps and a suggested fix. If you cannot inspect a file or verify behavior, say so. Avoid repeating the entire brief." :
+  "Run appropriate tests and report the results, changed files, and remaining gaps briefly. Do not merge, deploy, add paid services, or commit credentials. Ask for missing inputs only if they block this task."
+ ];
+ el("prompt").value=sections.filter(Boolean).join("\n\n");
+ el("draftTitle").textContent=isReview?"Review prompt ready":isFix?"Fix prompt ready":"Implementation prompt ready";
+ el("draftHint").textContent=isReview?"Paste this in each selected reviewer’s own chat. Copy agreed findings into step 4.":"Paste this in your implementer’s chat or coding tool. Nothing has been sent.";
+ el("targets").replaceChildren(...selections.map(k=>{
+  const a=document.createElement("a");a.className="button";a.href=services[k].url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open "+services[k].site;return a;
+ }));
+ el("draft").hidden=false;status("");el("copyStatus").textContent="";el("draftTitle").focus();
+}
+for(const id of ["build","review","fix"]) el(id).addEventListener("click",()=>draft(id));
+el("copy").addEventListener("click", async () => {
+ try {
+   await navigator.clipboard.writeText(el("prompt").value);
+   el("copyStatus").textContent="Copied.";
+ } catch {
+   el("prompt").focus(); el("prompt").select();
+   el("copyStatus").textContent="Prompt selected. Press Ctrl+C (Cmd+C on Mac).";
+ }
+});
+showProject(state.active);
+</script>
+</body>
+</html>
